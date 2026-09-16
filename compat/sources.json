@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "modules": [
+    {
+      "name": "crypt32.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/crypt32.dll/C11596DE15d000/crypt32.dll",
+      "sha256": "c92f467147c34e3e6180a3fb9211aa82ffc091330e444d8aaf758f0d6923db4a"
+    },
+    {
+      "name": "winhttp.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/winhttp.dll/21799BF110b000/winhttp.dll",
+      "sha256": "fe53e1582862e8db5bc736ad317ec2eba3e87213925816c4781e429a606f84c3"
+    },
+    {
+      "name": "version.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/version.dll/FBAFA5ACa000/version.dll",
+      "sha256": "e2828b528116d9f7cf489332e125f5da6e250de32cc1bb7f63cc2af7ffa78725"
+    },
+    {
+      "name": "mfplat.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/mfplat.dll/FFCB36CC1bc000/mfplat.dll",
+      "sha256": "4e4f0c146116b7300592ec5eada67daef1efbbcc05680668121d7ae2037a45b9"
+    },
+    {
+      "name": "userenv.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/userenv.dll/FFD249012e000/userenv.dll",
+      "sha256": "eb6f0d5a1565d76d80747f7fb6fde0f754968a14b90776f0bc3547a5aaf88407"
+    },
+    {
+      "name": "dwmapi.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/dwmapi.dll/2FBE1A7D2e000/dwmapi.dll",
+      "sha256": "74de7e4fa2c025f28be68509c7f44d446089bfbea9aaa56f2b9b22cc62939e37"
+    }
+  ],
+  "msdelta": {
+    "url": "https://msdl.microsoft.com/download/symbols/msdelta.dll/5BD133F480000/msdelta.dll",
+    "sha256": "327f576f64c4e3ad3a73c2107bf09ad99f2b8cfa19161cf5320516b1b51f887e"
+  },
+  "update": {
+    "url": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2018/07/windows6.0-kb4343674-x64_49d66f91bbc25edf380e52e22e5f58738ccb1fd5.msu",
+    "sha256": "f27db86de60a3120836c8b1bd56beb264772225e1126f05dadb167dbe53827bd"
+  },
+  "msimg32": {
+    "sha256": "c9664a9f4e339b8b6c5ea88f0f0da5dcb87d1e01397efd8905801f785a1396f1",
+    "catalog_name": "package_2_for_kb4343674~31bf3856ad364e35~amd64~~6.0.1.0.cat",
+    "catalog_sha256": "10278d9746469dad3c11568dbcfd560ceb841bfb753fc2be53885a64fac2c5e1"
+  }
+}

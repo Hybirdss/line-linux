@@ -1,0 +1,49 @@
+usage	LINE Linux — 在 Linux 上安装和运行官方 Windows 版 LINE\n\n用法：line-linux [--lang ja|ko|zh|es|en] 命令\n  install [--yes] [--no-launch]  安装 LINE 并创建桌面快捷方式\n  run                          启动 LINE（默认操作）\n  update [--yes] [--no-launch]   使用官方安装程序更新 LINE\n  doctor                       检查依赖组件和安装状态\n  autostart on|off              开启或关闭登录 Linux 时自动启动\n  uninstall                    移除快捷方式，保留账户和聊天数据\n  --version                    显示辅助工具版本\n\n--yes 表示同意安装 Linux 软件包。这是独立的社区辅助工具，并非 LINE 官方的 Linux 应用。\n
+error	错误：%s\n
+linux_only	此辅助工具需要 x86_64 架构的 Linux 系统。
+no_root	请以普通用户身份运行，不要使用 sudo。只有安装系统软件包时才会使用 sudo。
+unknown_option	未知选项或命令：%s
+invalid_arguments	参数无效。请运行 line-linux --help 查看用法。
+unsupported_language	支持的语言：ja（日语）、ko（韩语）、zh（中文）、es（西班牙语）、en（英语）。
+missing_resources	辅助工具文件缺失。请重新下载或克隆完整的仓库。
+need_wine	请先安装 Wine 11 或更新版本：https://www.winehq.org/download
+old_wine	需要 Wine 11 或更新版本。检测到的版本：%s
+missing_dependencies	缺少以下必需组件：%s\n
+packages	将安装以下 Linux 软件包：%s\n
+confirm_packages	是否从发行版仓库安装这些软件包？[y/N]（输入 y 表示同意）
+need_terminal	请在终端中运行，或添加 --yes 以同意安装软件包。
+cancelled	已取消安装软件包。
+need_sudo	请安装 sudo，或请系统管理员安装所需的软件包。
+unsupported_distro	此发行版不支持自动安装软件包。请手动安装 README 中列出的依赖组件。
+font_missing	Noto Sans CJK JP 字体
+no_display	没有可用的 X11 显示服务。请在 Linux 桌面环境中运行；Wayland 环境需要 XWayland。
+bad_display	无法连接到显示服务 %s。请检查 X11/XWayland 会话。
+prepare	正在配置 LINE 专用的 Wine 环境和中日韩字体。\n
+prepare_runtime	正在准备经过验证的 Microsoft 兼容性文件。这可能需要几分钟。\n
+download	正在从 LINE 官方服务器下载 Windows 安装程序。\n
+download_failed	官方安装程序下载失败。请检查网络连接后重试。
+invalid_download	下载的文件不是 Windows 安装程序。
+installing	正在安装 LINE。首次安装可能需要几分钟。\n
+operation_failed	操作失败。日志：%s
+already_running	请先通过 LINE 窗口或系统托盘退出 LINE，再进行安装或更新。
+installed	安装完成。请从应用程序菜单打开 LINE Linux。\n
+terminal_command	终端命令：%s run\n
+not_installed	尚未安装 LINE。请先运行 line-linux install。
+run_failed	LINE 已退出，退出码为 %s。日志：%s
+prefix	专用 Wine 环境：%s\n
+dependencies_ok	[正常] 必需程序和中日韩字体均已安装。\n
+display_ok	[正常] X11 显示服务：%s\n
+display_missing	[需检查] X11/XWayland 显示服务不可用。\n
+ime_fcitx	输入法：Fcitx5 正在运行。\n
+ime_ibus	输入法：IBus 正在运行。\n
+ime_missing	[提示] 请启动 Fcitx5 或 IBus，并配置所需的中日韩输入法。\n
+app_ok	[正常] LINE 应用已安装。\n
+runtime_ok	[正常] 兼容性文件的哈希值匹配。\n
+runtime_missing	[需检查] 兼容性文件缺失或已更改。请运行 line-linux install。\n
+logs	日志目录：%s\n
+autostart_on	LINE 将在下次登录桌面时自动启动。\n
+autostart_off	已关闭自动启动。\n
+uninstalled	已移除启动器和桌面快捷方式。\n
+data_kept	已保留 LINE、登录信息和聊天数据：%s\n
+desktop_comment	通过 Wine 运行官方 Windows 版 LINE
+busy	另一个 LINE Linux 安装或启动准备过程正在进行中。请稍后重试。

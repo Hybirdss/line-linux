@@ -1,0 +1,49 @@
+usage	LINE Linux — install and run the official Windows LINE app on Linux\n\nUsage: line-linux [--lang ja|ko|zh|es|en] COMMAND\n  install [--yes] [--no-launch]  Install LINE and desktop shortcuts\n  run                          Start LINE (default)\n  update [--yes] [--no-launch]   Update from the official installer\n  doctor                       Check dependencies and installation\n  autostart on|off              Start when you sign in to Linux\n  uninstall                    Remove shortcuts; keep account and chat data\n  --version                    Show helper version\n\n--yes accepts Linux package installation. This is an independent community helper, not an official LINE Linux app.\n
+error	Error: %s\n
+linux_only	This helper requires x86_64 Linux.
+no_root	Run as your normal user, without sudo. Only package installation uses sudo.
+unknown_option	Unknown option or command: %s
+invalid_arguments	Invalid arguments. Run line-linux --help.
+unsupported_language	Supported languages: ja, ko, zh, es, en.
+missing_resources	Helper files are missing. Download or clone the complete repository again.
+need_wine	Install Wine 11 or newer first: https://www.winehq.org/download
+old_wine	Wine 11 or newer is required. Detected: %s
+missing_dependencies	Required components: %s\n
+packages	Linux packages to install: %s\n
+confirm_packages	Install these packages from your distribution? [y/N]
+need_terminal	Run in a terminal, or add --yes to accept package installation.
+cancelled	Package installation cancelled.
+need_sudo	Install sudo or ask your system administrator to install the required packages.
+unsupported_distro	Automatic package installation is unavailable on this distribution. Install the dependencies listed in the README.
+font_missing	Noto Sans CJK JP font
+no_display	No X11 display is available. Run from your Linux desktop; Wayland requires XWayland.
+bad_display	Cannot connect to display %s. Check your X11/XWayland session.
+prepare	Preparing LINE's dedicated Wine environment and CJK fonts.\n
+prepare_runtime	Preparing verified compatibility files from Microsoft. This may take a few minutes.\n
+download	Downloading the Windows installer from LINE's official server.\n
+download_failed	The official download failed. Check your network connection and try again.
+invalid_download	The downloaded file is not a Windows installer.
+installing	Installing LINE. The first installation may take a few minutes.\n
+operation_failed	The operation failed. Log: %s
+already_running	Close LINE in its window or tray before installing or updating.
+installed	Installation complete. Open LINE Linux from your application menu.\n
+terminal_command	Terminal: %s run\n
+not_installed	LINE is not installed. Run line-linux install first.
+run_failed	LINE exited with status %s. Log: %s
+prefix	Dedicated Wine environment: %s\n
+dependencies_ok	[OK] Required programs and CJK fonts\n
+display_ok	[OK] X11 display: %s\n
+display_missing	[CHECK] X11/XWayland display is unavailable.\n
+ime_fcitx	Input method: Fcitx5 is running.\n
+ime_ibus	Input method: IBus is running.\n
+ime_missing	[INFO] Start Fcitx5 or IBus and configure your input languages for CJK typing.\n
+app_ok	[OK] LINE application is installed.\n
+runtime_ok	[OK] Compatibility file hashes match.\n
+runtime_missing	[CHECK] Compatibility files are missing or changed. Run line-linux install.\n
+logs	Logs: %s\n
+autostart_on	LINE will start at your next desktop sign-in.\n
+autostart_off	Automatic startup disabled.\n
+uninstalled	Removed the launcher and desktop shortcuts.\n
+data_kept	LINE, login and chat data are preserved: %s\n
+desktop_comment	Run the official Windows LINE app with Wine
+busy	Another LINE Linux setup or launch preparation is in progress. Try again shortly.

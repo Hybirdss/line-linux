@@ -1,0 +1,372 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+
+VERSION=0.1.0
+# Full x64 installer advertised by LINE's official installer/installer.json.
+DOWNLOAD_URL=https://desktop.line-scdn.net/win/bin/real/installer/LineInst.exe
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/line-linux"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/line-linux"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/line-linux"
+BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
+DESKTOP_FILE="${XDG_DATA_HOME:-$HOME/.local/share}/applications/line-linux.desktop"
+AUTOSTART_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/line-linux.desktop"
+SOURCE_FILE="$(readlink -f -- "${BASH_SOURCE[0]}")"
+RESOURCE_DIR="$(dirname "$SOURCE_FILE")"
+[[ -f "$RESOURCE_DIR/compat/runtime.py" ]] || RESOURCE_DIR="$DATA_DIR/helper"
+export WINEPREFIX="$DATA_DIR/wine"
+YES=0
+LAUNCH=1
+UI_LANG="${LC_ALL:-${LC_MESSAGES:-${LANG:-ja}}}"
+UI_LANG="${UI_LANG%%[_@.-]*}"
+[[ "$UI_LANG" =~ ^(ja|ko|zh|es|en)$ ]] || UI_LANG=ja
+LANG_EXPLICIT=0
+[[ ! -f "$DATA_DIR/language" ]] || read -r UI_LANG < "$DATA_DIR/language" || true
+UI_LANG="${LINE_LINUX_LANG:-$UI_LANG}"
+declare -A M=()
+
+has() { command -v "$1" >/dev/null 2>&1; }
+load_language() {
+    local key value file
+    [[ "$UI_LANG" =~ ^(ja|ko|zh|es|en)$ ]] || UI_LANG=ja
+    for file in "$RESOURCE_DIR/locales/en.tsv" "$RESOURCE_DIR/locales/$UI_LANG.tsv"; do
+        [[ -f "$file" ]] || continue
+        while IFS=$'\t' read -r key value; do
+            [[ -n "$key" && "$key" != \#* ]] || continue
+            M["$key"]="$value"
+        done < "$file"
+    done
+}
+t() {
+    local key="$1" format
+    shift
+    format="${M[$key]:-$key}"
+    # TSV resources are data, never evaluated as shell code.
+    printf -v format '%b' "$format"
+    # Translation resources intentionally supply printf placeholders.
+    # shellcheck disable=SC2059
+    printf "$format" "$@"
+}
+die() { t error "$*" >&2; exit 1; }
+fail() { local message; message="$(t "$@")"; die "$message"; }
+load_language
+
+ARGS=()
+while (( $# )); do
+    case "$1" in
+        --lang)
+            (( $# >= 2 )) || fail unsupported_language
+            [[ "$2" =~ ^(ja|ko|zh|es|en)$ ]] || fail unsupported_language
+            UI_LANG="$2"; LANG_EXPLICIT=1; shift 2 ;;
+        --lang=*) UI_LANG="${1#*=}"; [[ "$UI_LANG" =~ ^(ja|ko|zh|es|en)$ ]] || fail unsupported_language; LANG_EXPLICIT=1; shift ;;
+        --yes) YES=1; shift ;;
+        --no-launch) LAUNCH=0; shift ;;
+        *) ARGS+=("$1"); shift ;;
+    esac
+done
+load_language
+
+check_platform() {
+    [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail linux_only
+    (( EUID != 0 )) || fail no_root
+    [[ "$DATA_DIR" == /* && "$CACHE_DIR" == /* && "$STATE_DIR" == /* && "$BIN_DIR" == /* ]] || fail invalid_arguments
+}
+
+check_wine() {
+    local version major
+    has wine || fail need_wine
+    version="$(wine --version)"
+    major="${version#wine-}"; major="${major%%.*}"
+    [[ "$major" =~ ^[0-9]+$ ]] || fail old_wine "$version"
+    (( major >= 11 )) || fail old_wine "$version"
+}
+
+missing_dependencies() {
+    local command
+    for command in wine wineboot curl python3 cabextract x86_64-w64-mingw32-gcc fc-match xprop iconv pgrep timeout flock; do
+        has "$command" || printf '%s\n' "$command"
+    done
+    if has fc-match && [[ "$(fc-match -f '%{family}' 'Noto Sans CJK JP')" != *'Noto Sans CJK JP'* ]]; then
+        t font_missing; printf '\n'
+    fi
+}
+
+confirm_packages() {
+    local answer
+    (( YES )) && return 0
+    [[ -t 0 ]] || fail need_terminal
+    t confirm_packages
+    read -r answer
+    [[ "$answer" == [yY] || "$answer" == [yY][eE][sS] ]] || fail cancelled
+}
+
+install_dependencies() {
+    local missing distro
+    local -a packages
+    missing="$(missing_dependencies)"
+    [[ -z "$missing" ]] && return 0
+    has wine && check_wine
+    t missing_dependencies "$missing"
+    has sudo || fail need_sudo
+    # shellcheck source=/dev/null
+    distro="$(. /etc/os-release; printf '%s %s' "$ID" "${ID_LIKE:-}")"
+    case " $distro " in
+        *' arch '*|*' cachyos '*)
+            packages=(fontconfig noto-fonts-cjk xorg-xprop curl procps-ng python cabextract mingw-w64-gcc util-linux)
+            if ! has wine || ! has wineboot; then packages+=(wine); fi
+            t packages "${packages[*]}"; confirm_packages
+            if (( YES )); then sudo pacman -S --needed --noconfirm "${packages[@]}";
+            else sudo pacman -S --needed "${packages[@]}"; fi ;;
+        *' debian '*|*' ubuntu '*)
+            check_wine
+            packages=(fonts-noto-cjk fontconfig x11-utils curl procps python3 cabextract gcc-mingw-w64-x86-64 util-linux)
+            t packages "${packages[*]}"; confirm_packages
+            sudo apt-get update
+            sudo apt-get install -y "${packages[@]}" ;;
+        *' fedora '*)
+            packages=(google-noto-sans-cjk-fonts fontconfig xprop curl procps-ng python3 cabextract mingw64-gcc util-linux)
+            if ! has wine || ! has wineboot; then packages+=(wine); fi
+            t packages "${packages[*]}"; confirm_packages
+            sudo dnf install -y "${packages[@]}" ;;
+        *) fail unsupported_distro ;;
+    esac
+    missing="$(missing_dependencies)"
+    [[ -z "$missing" ]] || fail missing_dependencies "$missing"
+}
+
+check_display() {
+    [[ -n "${DISPLAY:-}" ]] || fail no_display
+    timeout 5 xprop -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1 || fail bad_display "$DISPLAY"
+}
+
+wine_environment() {
+    export WINEARCH=win64 WINEDEBUG="${WINEDEBUG--all}"
+    export WINEDLLOVERRIDES='mscoree=d;mshtml=d;winemenubuilder.exe=d'
+    unset WAYLAND_DISPLAY QT_QPA_PLATFORMTHEME QT_PLUGIN_PATH QML2_IMPORT_PATH QML_IMPORT_PATH
+    export QT_QPA_PLATFORM=windows
+    if [[ -z "${XMODIFIERS:-}" ]]; then
+        if pgrep -u "$UID" -x fcitx5 >/dev/null; then export XMODIFIERS=@im=fcitx;
+        elif pgrep -u "$UID" -x ibus-daemon >/dev/null; then export XMODIFIERS=@im=ibus; fi
+    fi
+}
+
+find_app() {
+    local candidate
+    for candidate in "$WINEPREFIX"/drive_c/users/*/AppData/Local/LINE/bin/LineLauncher.exe; do
+        if [[ -s "$candidate" ]]; then printf '%s\n' "$candidate"; return 0; fi
+    done
+    return 1
+}
+
+app_running() {
+    # Restrict process inspection to this dedicated prefix; never stop another app.
+    python3 - "$WINEPREFIX" <<'PY'
+import pathlib, sys
+prefix = b'WINEPREFIX=' + sys.argv[1].encode()
+for entry in pathlib.Path('/proc').glob('[0-9]*/environ'):
+    try:
+        if prefix not in entry.read_bytes().split(b'\0'):
+            continue
+        command = entry.with_name('comm').read_text().strip().lower()
+        if command in ('line.exe', 'linelauncher.ex', 'linelauncher.exe'):
+            sys.exit(0)
+    except (OSError, PermissionError):
+        pass
+sys.exit(1)
+PY
+}
+
+setup_directories() {
+    umask 077
+    mkdir -p -- "$DATA_DIR" "$CACHE_DIR" "$STATE_DIR"
+    exec 9>"$STATE_DIR/setup.lock"
+    flock -n 9 || fail busy
+}
+
+configure_wine() {
+    local registry="$CACHE_DIR/fonts.reg"
+    printf '\xff\xfe' > "$registry"
+    iconv -f UTF-8 -t UTF-16LE >> "$registry" <<'EOF'
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Wine\Drivers]
+"Graphics"="x11"
+
+[HKEY_CURRENT_USER\Software\Wine\X11 Driver]
+"UseXIM"="Y"
+"InputStyle"="root"
+
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes]
+"Meiryo"="Noto Sans CJK JP"
+"MS UI Gothic"="Noto Sans CJK JP"
+"MS Gothic"="Noto Sans CJK JP"
+"Yu Gothic"="Noto Sans CJK JP"
+"Malgun Gothic"="Noto Sans CJK KR"
+"맑은 고딕"="Noto Sans CJK KR"
+"Gulim"="Noto Sans CJK KR"
+"Dotum"="Noto Sans CJK KR"
+"Microsoft YaHei"="Noto Sans CJK SC"
+"Microsoft JhengHei"="Noto Sans CJK TC"
+"SimSun"="Noto Serif CJK SC"
+EOF
+    wine regedit /S "$registry" 9>&-
+}
+
+runtime() {
+    python3 "$RESOURCE_DIR/compat/runtime.py" "$1" --runtime "$DATA_DIR/runtime" --cache "$CACHE_DIR" 9>&-
+}
+
+download_and_install() {
+    local installer
+    installer="$(mktemp "$CACHE_DIR/LineInst.XXXXXX.exe")"
+    t download
+    if ! curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 \
+        --connect-timeout 15 --max-time 600 --output "$installer" "$DOWNLOAD_URL"; then
+        rm -f -- "$installer"; fail download_failed
+    fi
+    if [[ "$(head -c 2 "$installer")" != MZ ]]; then rm -f -- "$installer"; fail invalid_download; fi
+    sha256sum "$installer" > "$STATE_DIR/download.sha256"
+    t installing
+    local status=0
+    wine "$installer" /S 9>&- >> "$STATE_DIR/install.log" 2>&1 || status=$?
+    rm -f -- "$installer"
+    (( status == 0 )) || fail operation_failed "$STATE_DIR/install.log"
+    find_app >/dev/null || fail operation_failed "$STATE_DIR/install.log"
+}
+
+desktop_exec() {
+    local path="$BIN_DIR/line-linux"
+    path="${path//\\/\\\\}"; path="${path//\"/\\\"}"; path="${path//\$/\\\$}"; path="${path//\`/\\\`}"
+    path="${path//%/%%}"; path="${path//\\/\\\\}"
+    printf '"%s" run' "$path"
+}
+
+install_shortcuts() {
+    mkdir -p -- "$BIN_DIR" "$(dirname "$DESKTOP_FILE")" "$DATA_DIR/helper"
+    if [[ "$RESOURCE_DIR" != "$DATA_DIR/helper" ]]; then
+        cp -R -- "$RESOURCE_DIR/locales" "$RESOURCE_DIR/compat" "$DATA_DIR/helper/"
+    fi
+    if [[ "$SOURCE_FILE" != "$BIN_DIR/line-linux" ]]; then install -m 755 -- "$SOURCE_FILE" "$BIN_DIR/line-linux"; fi
+    printf '%s\n' "$UI_LANG" > "$DATA_DIR/language"
+    cat > "$DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Type=Application
+Name=LINE Linux
+Comment=$(t desktop_comment)
+Exec=$(desktop_exec)
+Icon=internet-chat
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupNotify=true
+StartupWMClass=line.exe
+EOF
+    has update-desktop-database && update-desktop-database "$(dirname "$DESKTOP_FILE")" >/dev/null 2>&1 || true
+}
+
+install_app() {
+    local update="$1" app
+    check_platform; install_dependencies; check_wine; check_display
+    [[ -f "$RESOURCE_DIR/compat/runtime.py" ]] || fail missing_resources
+    setup_directories
+    app_running && fail already_running
+    wine_environment
+    t prepare
+    wineboot --update 9>&- >> "$STATE_DIR/install.log" 2>&1 || fail operation_failed "$STATE_DIR/install.log"
+    configure_wine >> "$STATE_DIR/install.log" 2>&1 || fail operation_failed "$STATE_DIR/install.log"
+    t prepare_runtime
+    runtime prepare >> "$STATE_DIR/install.log" 2>&1 || fail operation_failed "$STATE_DIR/install.log"
+    WINEDLLOVERRIDES="$(python3 "$RESOURCE_DIR/compat/runtime.py" overrides)" || fail operation_failed "$STATE_DIR/install.log"
+    export WINEDLLOVERRIDES
+    runtime apply >> "$STATE_DIR/install.log" 2>&1 || fail operation_failed "$STATE_DIR/install.log"
+    if [[ "$update" == yes ]] || ! find_app >/dev/null; then download_and_install; fi
+    app="$(find_app)" || fail not_installed
+    # LINE's silent installer can omit the empty directory its launcher expects.
+    mkdir -p -- "${app%/bin/LineLauncher.exe}/Data"
+    install_shortcuts
+    t installed; t terminal_command "$BIN_DIR/line-linux"
+    flock -u 9; exec 9>&-
+    if (( LAUNCH )); then run_app; fi
+}
+
+run_app() {
+    local app status=0 attempt
+    check_platform; check_wine; check_display
+    app="$(find_app)" || fail not_installed
+    [[ -f "$RESOURCE_DIR/compat/runtime.py" ]] || fail missing_resources
+    setup_directories
+    wine_environment
+    [[ ! -f "$STATE_DIR/run.log" ]] || mv -f -- "$STATE_DIR/run.log" "$STATE_DIR/run.previous.log"
+    WINEDLLOVERRIDES="$(python3 "$RESOURCE_DIR/compat/runtime.py" overrides)" || fail operation_failed "$STATE_DIR/run.log"
+    export WINEDLLOVERRIDES
+    # Let Wine refresh its prefix first, then restore the verified disk files.
+    # Wine's builtin implementations remain selected for these seven modules.
+    wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d x11 /f 9>&- >> "$STATE_DIR/run.log" 2>&1 || fail operation_failed "$STATE_DIR/run.log"
+    runtime apply >> "$STATE_DIR/run.log" 2>&1 || fail operation_failed "$STATE_DIR/run.log"
+    mkdir -p -- "${app%/bin/LineLauncher.exe}/Data"
+    if (( LANG_EXPLICIT )); then printf '%s\n' "$UI_LANG" > "$DATA_DIR/language"; fi
+    flock -u 9; exec 9>&-
+    wine "$app" >> "$STATE_DIR/run.log" 2>&1 || status=$?
+    # Some launcher versions return a nonzero code after handing off to LINE.
+    if (( status )); then
+        for (( attempt=0; attempt<5; attempt++ )); do
+            if app_running; then status=0; break; fi
+            sleep 1
+        done
+    fi
+    if (( status )); then
+        has notify-send && notify-send 'LINE Linux' "$(t run_failed "$status" "$STATE_DIR/run.log")" || true
+        fail run_failed "$status" "$STATE_DIR/run.log"
+    fi
+}
+
+doctor() {
+    local failures=0 missing
+    check_platform
+    printf 'LINE Linux %s\n' "$VERSION"; t prefix "$WINEPREFIX"
+    missing="$(missing_dependencies)"
+    if [[ -n "$missing" ]]; then t missing_dependencies "$missing"; failures=1; else t dependencies_ok; fi
+    if has wine; then wine --version; (check_wine) || failures=1; fi
+    if has xprop && [[ -n "${DISPLAY:-}" ]] && timeout 5 xprop -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1; then
+        t display_ok "$DISPLAY"
+    else t display_missing; failures=1; fi
+    if has pgrep && pgrep -u "$UID" -x fcitx5 >/dev/null; then t ime_fcitx;
+    elif has pgrep && pgrep -u "$UID" -x ibus-daemon >/dev/null; then t ime_ibus;
+    else t ime_missing; fi
+    if find_app >/dev/null; then t app_ok; else t not_installed; printf '\n'; failures=1; fi
+    if [[ -d "$DATA_DIR/runtime" ]] && runtime check >/dev/null 2>&1; then t runtime_ok;
+    else t runtime_missing; failures=1; fi
+    t logs "$STATE_DIR"
+    return "$failures"
+}
+
+autostart() {
+    check_platform
+    case "${1:-}" in
+        on) [[ -f "$DESKTOP_FILE" ]] || fail not_installed
+            mkdir -p -- "$(dirname "$AUTOSTART_FILE")"
+            cp -- "$DESKTOP_FILE" "$AUTOSTART_FILE"; t autostart_on ;;
+        off) rm -f -- "$AUTOSTART_FILE"; t autostart_off ;;
+        *) fail invalid_arguments ;;
+    esac
+}
+
+uninstall() {
+    check_platform
+    rm -f -- "$DESKTOP_FILE" "$AUTOSTART_FILE" "$BIN_DIR/line-linux"
+    t uninstalled; t data_kept "$DATA_DIR"
+}
+
+command="${ARGS[0]:-run}"
+case "$command" in
+    install|update)
+        (( ${#ARGS[@]} == 1 )) || fail invalid_arguments
+        if [[ "$command" == update ]]; then install_app yes; else install_app no; fi ;;
+    autostart) (( ${#ARGS[@]} == 2 && YES == 0 && LAUNCH == 1 )) || fail invalid_arguments; autostart "${ARGS[1]}" ;;
+    run|doctor|uninstall|--help|-h|--version)
+        (( ${#ARGS[@]} <= 1 && YES == 0 && LAUNCH == 1 )) || fail invalid_arguments
+        case "$command" in
+            run) run_app ;; doctor) doctor ;; uninstall) uninstall ;;
+            --version) printf '%s\n' "$VERSION" ;; *) t usage ;;
+        esac ;;
+    *) fail unknown_option "$command" ;;
+esac

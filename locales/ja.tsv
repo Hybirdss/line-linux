@@ -1,0 +1,49 @@
+usage	LINE Linux — Linuxで公式Windows版LINEをインストールして起動\n\n使い方: line-linux [--lang ja|ko|zh|es|en] COMMAND\n  install [--yes] [--no-launch]  LINEとショートカットをインストール\n  run                          LINEを起動（デフォルト）\n  update [--yes] [--no-launch]   公式インストーラーで更新\n  doctor                       必須ソフトとインストール状態を確認\n  autostart on|off              Linuxへのログイン時に起動\n  uninstall                    ショートカットを削除し、アカウントとチャットデータを保持\n  --version                    ヘルパーのバージョンを表示\n\n--yesはLinuxパッケージのインストールを承認します。このツールは独立したコミュニティ製ヘルパーであり、公式のLinux版LINEではありません。\n
+error	エラー: %s\n
+linux_only	このヘルパーにはx86_64 Linuxが必要です。
+no_root	sudoを使わず、通常のユーザーで実行してください。パッケージのインストール時のみsudoを使用します。
+unknown_option	不明なオプションまたはコマンド: %s
+invalid_arguments	引数が正しくありません。line-linux --helpを実行してください。
+unsupported_language	対応言語: ja、ko、zh、es、en。
+missing_resources	ヘルパーのファイルが見つかりません。リポジトリ全体を再度ダウンロードまたはクローンしてください。
+need_wine	先にWine 11以降をインストールしてください: https://www.winehq.org/download
+old_wine	Wine 11以降が必要です。検出したバージョン: %s
+missing_dependencies	必要なソフトウェア: %s\n
+packages	インストールするLinuxパッケージ: %s\n
+confirm_packages	これらのパッケージをディストリビューションのリポジトリからインストールしますか？ [y/N]
+need_terminal	ターミナルで実行するか、--yesを付けてパッケージのインストールを承認してください。
+cancelled	パッケージのインストールをキャンセルしました。
+need_sudo	sudoをインストールするか、システム管理者に必要なパッケージのインストールを依頼してください。
+unsupported_distro	このディストリビューションではパッケージの自動インストールを利用できません。READMEに記載された必要なソフトウェアをインストールしてください。
+font_missing	Noto Sans CJK JPフォント
+no_display	X11ディスプレイを利用できません。Linuxデスクトップから実行してください。WaylandではXWaylandが必要です。
+bad_display	ディスプレイ%sに接続できません。X11/XWaylandのセッションを確認してください。
+prepare	LINE専用のWine環境とCJKフォントを準備しています。\n
+prepare_runtime	Microsoftから検証済みの互換ファイルを準備しています。数分かかる場合があります。\n
+download	LINE公式サーバーからWindowsインストーラーをダウンロードしています。\n
+download_failed	公式インストーラーのダウンロードに失敗しました。ネットワーク接続を確認して再試行してください。
+invalid_download	ダウンロードしたファイルはWindowsインストーラーではありません。
+installing	LINEをインストールしています。初回は数分かかる場合があります。\n
+operation_failed	処理に失敗しました。ログ: %s
+already_running	インストールまたは更新の前に、LINEのウィンドウまたはトレイからLINEを終了してください。
+installed	インストール完了。アプリケーションメニューからLINE Linuxを開いてください。\n
+terminal_command	ターミナル: %s run\n
+not_installed	LINEがインストールされていません。先にline-linux installを実行してください。
+run_failed	LINEが終了コード%sで終了しました。ログ: %s
+prefix	専用Wine環境: %s\n
+dependencies_ok	[OK] 必要なプログラムとCJKフォント\n
+display_ok	[OK] X11ディスプレイ: %s\n
+display_missing	[確認] X11/XWaylandディスプレイを利用できません。\n
+ime_fcitx	入力メソッド: Fcitx5が実行中です。\n
+ime_ibus	入力メソッド: IBusが実行中です。\n
+ime_missing	[情報] 日本語・韓国語・中国語を入力するには、Fcitx5またはIBusを起動し、入力言語を設定してください。\n
+app_ok	[OK] LINEアプリがインストールされています。\n
+runtime_ok	[OK] 互換ファイルのハッシュが一致しています。\n
+runtime_missing	[確認] 互換ファイルが見つからないか変更されています。line-linux installを実行してください。\n
+logs	ログ: %s\n
+autostart_on	次回のデスクトップログイン時にLINEを起動します。\n
+autostart_off	自動起動を無効にしました。\n
+uninstalled	ランチャーとデスクトップのショートカットを削除しました。\n
+data_kept	LINE、ログイン情報、チャットデータを保持しました: %s\n
+desktop_comment	Wineで公式Windows版LINEを起動
+busy	別のLINE Linuxセットアップまたは起動準備が進行中です。少し待ってから再試行してください。

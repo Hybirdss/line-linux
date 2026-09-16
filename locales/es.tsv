@@ -1,0 +1,49 @@
+usage	LINE Linux — instala y ejecuta la aplicación oficial de LINE para Windows en Linux\n\nUso: line-linux [--lang ja|ko|zh|es|en] COMANDO\n  install [--yes] [--no-launch]  Instala LINE y crea accesos directos en el escritorio\n  run                          Inicia LINE (opción predeterminada)\n  update [--yes] [--no-launch]   Actualiza LINE mediante el instalador oficial\n  doctor                       Comprueba las dependencias y la instalación\n  autostart on|off              Activa o desactiva el inicio automático al acceder a Linux\n  uninstall                    Elimina los accesos directos y conserva los datos de la cuenta y los chats\n  --version                    Muestra la versión del asistente\n\n--yes acepta la instalación de paquetes de Linux. Este es un asistente independiente de la comunidad, no una aplicación oficial de LINE para Linux.\n
+error	Error: %s\n
+linux_only	Este asistente requiere Linux con arquitectura x86_64.
+no_root	Ejecuta el asistente como usuario normal, sin sudo. Solo se utiliza sudo para instalar paquetes del sistema.
+unknown_option	Opción o comando desconocido: %s
+invalid_arguments	Argumentos no válidos. Ejecuta line-linux --help para consultar el uso.
+unsupported_language	Idiomas disponibles: ja (japonés), ko (coreano), zh (chino), es (español), en (inglés).
+missing_resources	Faltan archivos del asistente. Descarga o clona de nuevo el repositorio completo.
+need_wine	Primero instala Wine 11 o una versión posterior: https://www.winehq.org/download
+old_wine	Se requiere Wine 11 o una versión posterior. Versión detectada: %s
+missing_dependencies	Faltan los siguientes componentes necesarios: %s\n
+packages	Paquetes de Linux que se instalarán: %s\n
+confirm_packages	¿Quieres instalar estos paquetes desde los repositorios de tu distribución? [y/N; y = sí]
+need_terminal	Ejecuta el asistente en una terminal o añade --yes para aceptar la instalación de paquetes.
+cancelled	Se ha cancelado la instalación de paquetes.
+need_sudo	Instala sudo o pide al administrador del sistema que instale los paquetes necesarios.
+unsupported_distro	Esta distribución no admite la instalación automática de paquetes. Instala las dependencias indicadas en el README.
+font_missing	Fuente Noto Sans CJK JP
+no_display	No hay ninguna pantalla X11 disponible. Ejecuta el asistente desde el escritorio de Linux; Wayland requiere XWayland.
+bad_display	No se puede conectar a la pantalla %s. Comprueba tu sesión de X11/XWayland.
+prepare	Preparando el entorno de Wine exclusivo de LINE y las fuentes para chino, japonés y coreano.\n
+prepare_runtime	Preparando los archivos de compatibilidad verificados de Microsoft. Esto puede tardar unos minutos.\n
+download	Descargando el instalador de Windows desde el servidor oficial de LINE.\n
+download_failed	Ha fallado la descarga del instalador oficial. Comprueba tu conexión de red e inténtalo de nuevo.
+invalid_download	El archivo descargado no es un instalador de Windows.
+installing	Instalando LINE. La primera instalación puede tardar unos minutos.\n
+operation_failed	La operación ha fallado. Registro: %s
+already_running	Sal de LINE desde su ventana o su icono en la bandeja del sistema antes de instalar o actualizar.
+installed	Instalación completada. Abre LINE Linux desde el menú de aplicaciones.\n
+terminal_command	Comando de terminal: %s run\n
+not_installed	LINE no está instalado. Primero ejecuta line-linux install.
+run_failed	LINE ha terminado con el código %s. Registro: %s
+prefix	Entorno de Wine exclusivo de LINE: %s\n
+dependencies_ok	[CORRECTO] Los programas necesarios y las fuentes para chino, japonés y coreano están instalados.\n
+display_ok	[CORRECTO] Pantalla X11: %s\n
+display_missing	[REVISAR] No hay ninguna pantalla X11/XWayland disponible.\n
+ime_fcitx	Método de entrada: Fcitx5 está en ejecución.\n
+ime_ibus	Método de entrada: IBus está en ejecución.\n
+ime_missing	[INFORMACIÓN] Inicia Fcitx5 o IBus y configura los idiomas que necesites para escribir en chino, japonés o coreano.\n
+app_ok	[CORRECTO] La aplicación LINE está instalada.\n
+runtime_ok	[CORRECTO] Los hashes de los archivos de compatibilidad coinciden.\n
+runtime_missing	[REVISAR] Faltan archivos de compatibilidad o se han modificado. Ejecuta line-linux install.\n
+logs	Directorio de registros: %s\n
+autostart_on	LINE se iniciará automáticamente la próxima vez que accedas al escritorio.\n
+autostart_off	Se ha desactivado el inicio automático.\n
+uninstalled	Se han eliminado el lanzador y los accesos directos del escritorio.\n
+data_kept	Se conservan LINE, los datos de inicio de sesión y los chats: %s\n
+desktop_comment	Ejecuta la aplicación oficial de LINE para Windows mediante Wine
+busy	Hay otra instalación o preparación de inicio de LINE Linux en curso. Vuelve a intentarlo dentro de un momento.

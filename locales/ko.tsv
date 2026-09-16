@@ -1,0 +1,49 @@
+usage	LINE Linux — Linux에서 공식 Windows용 LINE 설치 및 실행\n\n사용법: line-linux [--lang ja|ko|zh|es|en] COMMAND\n  install [--yes] [--no-launch]  LINE 및 바로가기 설치\n  run                          LINE 실행 (기본값)\n  update [--yes] [--no-launch]   공식 설치 파일로 업데이트\n  doctor                       필수 프로그램 및 설치 상태 확인\n  autostart on|off              Linux 로그인 시 실행\n  uninstall                    바로가기 제거, 계정과 채팅 데이터 보존\n  --version                    도우미 버전 표시\n\n--yes는 Linux 패키지 설치를 승인합니다. 독립적인 커뮤니티 도우미이며 공식 Linux용 LINE 앱이 아닙니다.\n
+error	오류: %s\n
+linux_only	이 도우미는 x86_64 Linux가 필요합니다.
+no_root	sudo 없이 일반 사용자로 실행하세요. 패키지 설치에만 sudo를 사용합니다.
+unknown_option	알 수 없는 옵션 또는 명령: %s
+invalid_arguments	잘못된 인수입니다. line-linux --help를 실행하세요.
+unsupported_language	지원 언어: ja, ko, zh, es, en.
+missing_resources	도우미 파일이 없습니다. 전체 저장소를 다시 다운로드하거나 복제하세요.
+need_wine	먼저 Wine 11 이상을 설치하세요: https://www.winehq.org/download
+old_wine	Wine 11 이상이 필요합니다. 감지된 버전: %s
+missing_dependencies	필요한 구성 요소: %s\n
+packages	설치할 Linux 패키지: %s\n
+confirm_packages	배포판 저장소에서 이 패키지를 설치할까요? [y/N]
+need_terminal	터미널에서 실행하거나 --yes를 추가해 패키지 설치를 승인하세요.
+cancelled	패키지 설치를 취소했습니다.
+need_sudo	sudo를 설치하거나 시스템 관리자에게 필수 패키지 설치를 요청하세요.
+unsupported_distro	이 배포판에서는 패키지를 자동으로 설치할 수 없습니다. README에 안내된 필수 항목을 설치하세요.
+font_missing	Noto Sans CJK JP 글꼴
+no_display	X11 디스플레이를 사용할 수 없습니다. Linux 데스크톱에서 실행하세요. Wayland에는 XWayland가 필요합니다.
+bad_display	디스플레이 %s에 연결할 수 없습니다. X11/XWayland 세션을 확인하세요.
+prepare	LINE 전용 Wine 환경과 한중일 글꼴을 준비하고 있습니다.\n
+prepare_runtime	Microsoft에서 검증된 호환성 파일을 준비하고 있습니다. 몇 분이 걸릴 수 있습니다.\n
+download	LINE 공식 서버에서 Windows 설치 파일을 다운로드하고 있습니다.\n
+download_failed	공식 설치 파일을 다운로드하지 못했습니다. 네트워크 연결을 확인하고 다시 시도하세요.
+invalid_download	다운로드한 파일이 Windows 설치 파일이 아닙니다.
+installing	LINE을 설치하고 있습니다. 첫 설치에는 몇 분이 걸릴 수 있습니다.\n
+operation_failed	작업에 실패했습니다. 로그: %s
+already_running	설치하거나 업데이트하기 전에 LINE 창 또는 트레이에서 LINE을 종료하세요.
+installed	설치가 완료되었습니다. 애플리케이션 메뉴에서 LINE Linux를 여세요.\n
+terminal_command	터미널: %s run\n
+not_installed	LINE이 설치되지 않았습니다. 먼저 line-linux install을 실행하세요.
+run_failed	LINE이 종료 코드 %s로 종료되었습니다. 로그: %s
+prefix	전용 Wine 환경: %s\n
+dependencies_ok	[OK] 필수 프로그램 및 한중일 글꼴\n
+display_ok	[OK] X11 디스플레이: %s\n
+display_missing	[확인] X11/XWayland 디스플레이를 사용할 수 없습니다.\n
+ime_fcitx	입력기: Fcitx5가 실행 중입니다.\n
+ime_ibus	입력기: IBus가 실행 중입니다.\n
+ime_missing	[안내] 한중일 문자를 입력하려면 Fcitx5 또는 IBus를 실행하고 입력 언어를 설정하세요.\n
+app_ok	[OK] LINE 앱이 설치되어 있습니다.\n
+runtime_ok	[OK] 호환성 파일의 해시가 일치합니다.\n
+runtime_missing	[확인] 호환성 파일이 없거나 변경되었습니다. line-linux install을 실행하세요.\n
+logs	로그: %s\n
+autostart_on	다음 데스크톱 로그인 시 LINE이 실행됩니다.\n
+autostart_off	자동 시작을 비활성화했습니다.\n
+uninstalled	런처와 데스크톱 바로가기를 제거했습니다.\n
+data_kept	LINE, 로그인 정보 및 채팅 데이터를 보존했습니다: %s\n
+desktop_comment	Wine으로 공식 Windows용 LINE 실행
+busy	다른 LINE Linux 설치 또는 실행 준비가 진행 중입니다. 잠시 후 다시 시도하세요.
