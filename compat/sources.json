@@ -35,6 +35,16 @@
       "name": "dxgi.dll",
       "url": "https://msdl.microsoft.com/download/symbols/dxgi.dll/2B62BBB2f6000/dxgi.dll",
       "sha256": "e07880217dcd6cf6d6246e1e89b526ee54d88b3c6f67061db3faf6e46a15c164"
+    },
+    {
+      "name": "wtsapi32.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/wtsapi32.dll/4ACF86BD14000/wtsapi32.dll",
+      "sha256": "d26e962eedd414a85bad27a6f5571495d480a5b6cc8024524d7bc0960e8ad4c2"
+    },
+    {
+      "name": "bcrypt.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/bcrypt.dll/743E202927000/bcrypt.dll",
+      "sha256": "4e57bed5f7bd81954287e9385831416f753dcc3d4f2d083208ca53b714f8d9bf"
     }
   ],
   "msdelta": {
