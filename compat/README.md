@@ -28,7 +28,26 @@ refresh finish before restoring the pinned files and registering the catalog.
 Ordinary launches do not download or compile files. Missing or changed source
 files require running `line-linux install` again.
 
-No LINE installer, Microsoft DLL, catalog, or compiled helper is distributed in
+## Emoji font
+
+LINE's bundled Qt (6.6) loads fonts through GDI. When it picks the host's
+bitmap-only `Noto Color Emoji` (CBDT, no outlines), `GetOutlineTextMetrics`
+returns incomplete data and `LINE.exe` crashes in `Qt6Core.dll` (observed at
+96 DPI). The prefix therefore substitutes `Noto Color Emoji` with
+`Twitter Color Emoji` (`FontSubstitutes` in `line-linux`).
+
+That font is downloaded from the
+[twemoji-color-font](https://github.com/13rac1/twemoji-color-font) v15.1.0
+release. The archive and the single extracted `.ttf` are both pinned by SHA-256
+in `sources.json`; only that member is read from the archive. The file is copied
+into the prefix's `C:\windows\Fonts` on each launch, so it is not installed for
+the host desktop. Its glyphs have outlines, so emoji appear in black and white:
+Qt 6.6 does not render its SVG color layers, and a COLRv0 font (Twemoji Mozilla)
+was tested and showed blank glyphs because its base glyphs are empty. Some
+multi-codepoint emoji may still show as boxes. Font artwork is CC-BY 4.0 and
+code is MIT, as stated by its upstream.
+
+No LINE installer, Microsoft DLL, catalog, font, or compiled helper is distributed in
 this repository. Cache and runtime files are local to the user; their original
 vendors retain their rights. This approach has been checked with Wine 11 on
 x86_64 Linux; future LINE or Wine releases can require changes.

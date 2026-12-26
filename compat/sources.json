@@ -49,5 +49,15 @@
     "sha256": "c9664a9f4e339b8b6c5ea88f0f0da5dcb87d1e01397efd8905801f785a1396f1",
     "catalog_name": "package_2_for_kb4343674~31bf3856ad364e35~amd64~~6.0.1.0.cat",
     "catalog_sha256": "10278d9746469dad3c11568dbcfd560ceb841bfb753fc2be53885a64fac2c5e1"
-  }
+  },
+  "fonts": [
+    {
+      "name": "TwitterColorEmoji-SVGinOT.ttf",
+      "archive": "TwitterColorEmoji-SVGinOT-Linux-15.1.0.tar.gz",
+      "url": "https://github.com/13rac1/twemoji-color-font/releases/download/v15.1.0/TwitterColorEmoji-SVGinOT-Linux-15.1.0.tar.gz",
+      "sha256": "c8a5302ee4e4c2188ce785edd84c50c616a07f6e99fe1b91aecba4e1db341295",
+      "member": "TwitterColorEmoji-SVGinOT-Linux-15.1.0/TwitterColorEmoji-SVGinOT.ttf",
+      "member_sha256": "42d4b2a827c9ed557dff88c2f4723cb93985003a81dee76797324d66d04a57b8"
+    }
+  ]
 }

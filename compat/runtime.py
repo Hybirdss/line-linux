@@ -10,12 +10,15 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 HERE = Path(__file__).resolve().parent
 SOURCES = json.loads((HERE / "sources.json").read_text())
 MODULES = {item["name"]: item for item in SOURCES["modules"]}
 MODULES["msimg32.dll"] = SOURCES["msimg32"]
+# Outline fonts substituted for bitmap-only host fonts that crash LINE's Qt GDI path.
+FONTS = {item["name"]: item for item in SOURCES.get("fonts", [])}
 OVERRIDES = "mscoree=d;mshtml=d;winemenubuilder.exe=d;" + ",".join(name[:-4] for name in MODULES) + "=b"
 
 
@@ -63,6 +66,30 @@ def download(item, target):
         temporary.unlink(missing_ok=True)
 
 
+def extract_font(item, runtime, cache):
+    target = runtime / item["name"]
+    if not target.is_symlink() and digest(target) == item["member_sha256"]:
+        return
+    archive = cache / item["archive"]
+    download(item, archive)
+    descriptor, temporary = tempfile.mkstemp(prefix=".line-linux-", dir=runtime)
+    try:
+        # Read one named member as a stream; nothing else from the archive touches the disk.
+        with tarfile.open(archive, "r:gz") as bundle, os.fdopen(descriptor, "wb") as stream:
+            member = bundle.getmember(item["member"])
+            if not member.isfile():
+                raise ValueError(f"Unexpected archive member: {item['member']}")
+            shutil.copyfileobj(bundle.extractfile(member), stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        verify(Path(temporary), item["member_sha256"])
+        os.chmod(temporary, 0o644)
+        os.replace(temporary, target)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 def windows_path(path):
     return "Z:" + str(path.resolve()).replace("/", "\\")
 
@@ -79,6 +106,8 @@ def prepare(runtime, cache):
     cache.mkdir(parents=True, exist_ok=True)
     for item in SOURCES["modules"]:
         download(item, runtime / item["name"])
+    for item in FONTS.values():
+        extract_font(item, runtime, cache)
     compile_helper(runtime)
     dll = runtime / "msimg32.dll"
     catalog = runtime / "msimg32.cat"
@@ -116,6 +145,8 @@ def check_sources(runtime):
     for name, item in MODULES.items():
         verify(runtime / name, item["sha256"])
     verify(runtime / "msimg32.cat", SOURCES["msimg32"]["catalog_sha256"])
+    for name, item in FONTS.items():
+        verify(runtime / name, item["member_sha256"])
     if not (runtime / "windows.exe").is_file():
         raise ValueError("Compatibility helper is missing; run line-linux install")
 
@@ -130,6 +161,14 @@ def apply(runtime, prefix):
     for name, item in MODULES.items():
         destination = system32 / name
         if destination.is_symlink() or digest(destination) != item["sha256"]:
+            atomic_copy(runtime / name, destination)
+    fonts = prefix / "drive_c/windows/Fonts"
+    fonts.mkdir(exist_ok=True)
+    if not fonts.resolve().is_relative_to(prefix.resolve()):
+        raise ValueError("Invalid dedicated Wine prefix")
+    for name, item in FONTS.items():
+        destination = fonts / name
+        if destination.is_symlink() or digest(destination) != item["member_sha256"]:
             atomic_copy(runtime / name, destination)
     subprocess.run(["wine", str(runtime / "windows.exe"), "catalog", windows_path(runtime / "msimg32.cat"),
                     "C:\\windows\\system32\\msimg32.dll"], check=True,

@@ -208,6 +208,7 @@ Windows Registry Editor Version 5.00
 "Microsoft YaHei"="Noto Sans CJK SC"
 "Microsoft JhengHei"="Noto Sans CJK TC"
 "SimSun"="Noto Serif CJK SC"
+"Noto Color Emoji"="Twitter Color Emoji"
 EOF
     wine regedit /S "$registry" 9>&-
 }
