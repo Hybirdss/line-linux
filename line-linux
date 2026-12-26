@@ -208,6 +208,7 @@ Windows Registry Editor Version 5.00
 "Microsoft YaHei"="Noto Sans CJK SC"
 "Microsoft JhengHei"="Noto Sans CJK TC"
 "SimSun"="Noto Serif CJK SC"
+"Noto Color Emoji"="Twitter Color Emoji"
 EOF
     wine regedit /S "$registry" 9>&-
 }
@@ -299,7 +300,7 @@ run_app() {
     WINEDLLOVERRIDES="$(python3 "$RESOURCE_DIR/compat/runtime.py" overrides)" || fail operation_failed "$STATE_DIR/run.log"
     export WINEDLLOVERRIDES
     # Let Wine refresh its prefix first, then restore the verified disk files.
-    # Wine's builtin implementations remain selected for these seven modules.
+    # Wine's builtin implementations remain selected for these modules.
     wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /d x11 /f 9>&- >> "$STATE_DIR/run.log" 2>&1 || fail operation_failed "$STATE_DIR/run.log"
     runtime apply >> "$STATE_DIR/run.log" 2>&1 || fail operation_failed "$STATE_DIR/run.log"
     mkdir -p -- "${app%/bin/LineLauncher.exe}/Data"

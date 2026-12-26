@@ -24,12 +24,27 @@
     {
       "name": "userenv.dll",
       "url": "https://msdl.microsoft.com/download/symbols/userenv.dll/FFD249012e000/userenv.dll",
-      "sha256": "eb6f0d5a1565d76d80747f7fb6fde0f754968a14b90776f0bc3547a5aaf88407"
+      "sha256": "a756dd75e8007dcf335b8d3e87d681f71834b0fa8d735ba8e3e93a3333be3938"
     },
     {
       "name": "dwmapi.dll",
       "url": "https://msdl.microsoft.com/download/symbols/dwmapi.dll/2FBE1A7D2e000/dwmapi.dll",
       "sha256": "74de7e4fa2c025f28be68509c7f44d446089bfbea9aaa56f2b9b22cc62939e37"
+    },
+    {
+      "name": "dxgi.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/dxgi.dll/2B62BBB2f6000/dxgi.dll",
+      "sha256": "e07880217dcd6cf6d6246e1e89b526ee54d88b3c6f67061db3faf6e46a15c164"
+    },
+    {
+      "name": "wtsapi32.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/wtsapi32.dll/4ACF86BD14000/wtsapi32.dll",
+      "sha256": "d26e962eedd414a85bad27a6f5571495d480a5b6cc8024524d7bc0960e8ad4c2"
+    },
+    {
+      "name": "bcrypt.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/bcrypt.dll/743E202927000/bcrypt.dll",
+      "sha256": "4e57bed5f7bd81954287e9385831416f753dcc3d4f2d083208ca53b714f8d9bf"
     }
   ],
   "msdelta": {
@@ -44,5 +59,15 @@
     "sha256": "c9664a9f4e339b8b6c5ea88f0f0da5dcb87d1e01397efd8905801f785a1396f1",
     "catalog_name": "package_2_for_kb4343674~31bf3856ad364e35~amd64~~6.0.1.0.cat",
     "catalog_sha256": "10278d9746469dad3c11568dbcfd560ceb841bfb753fc2be53885a64fac2c5e1"
-  }
+  },
+  "fonts": [
+    {
+      "name": "TwitterColorEmoji-SVGinOT.ttf",
+      "archive": "TwitterColorEmoji-SVGinOT-Linux-15.1.0.tar.gz",
+      "url": "https://github.com/13rac1/twemoji-color-font/releases/download/v15.1.0/TwitterColorEmoji-SVGinOT-Linux-15.1.0.tar.gz",
+      "sha256": "c8a5302ee4e4c2188ce785edd84c50c616a07f6e99fe1b91aecba4e1db341295",
+      "member": "TwitterColorEmoji-SVGinOT-Linux-15.1.0/TwitterColorEmoji-SVGinOT.ttf",
+      "member_sha256": "42d4b2a827c9ed557dff88c2f4723cb93985003a81dee76797324d66d04a57b8"
+    }
+  ]
 }
