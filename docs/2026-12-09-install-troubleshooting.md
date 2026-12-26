@@ -263,6 +263,23 @@ DPI 從 144 改回 96 之後，LINE 啟動約 2 秒就當掉；改回 144 就正
 - 兩種設定在各自的螢幕上，看起來的實際大小差不多。
 - **Wine 的 DPI 只有一個值，不會跟著螢幕自動切換**，換螢幕要自己改。
 
+### DPI 和縮放比例的對照
+
+Windows（和 Wine）以 96 DPI 為 100%，公式是 **DPI = 96 × 縮放比例**：
+
+| 縮放比例 | DPI（十進位） | 登錄檔裡看到的值（十六進位） |
+|---|---|---|
+| 100% | 96 | `0x60` |
+| 125% | 120 | `0x78` |
+| 150% | 144 | `0x90` |
+| 175% | 168 | `0xa8` |
+| 200% | 192 | `0xc0` |
+
+- `linedpi` 輸入的是十進位（例如 `linedpi 144`）。
+- 用 `wine reg query` 或看 `~/.local/share/line-linux/wine/user.reg` 時，`LogPixels` 顯示的是十六進位，例如 `dword:00000090` 就是 144（150%）。
+- 選跟 KDE 的縮放比例一樣的值，LINE 看起來的大小就會和其他程式一致。
+- 2026-12-26 目前設定：144（150%，筆電螢幕）。
+
 ### `linedpi` 函式
 
 加在 `~/.config/fish/config.fish`：
@@ -302,3 +319,33 @@ line
 | `.../AppData/Local/LINE/Data/LINE.ini` | LINE 的設定，包括視窗位置 |
 
 `...` = `~/.local/share/line-linux/wine/drive_c/users/jeff`
+
+## 10. 2026-12-26 LINE 自動更新到 26.7 後：`WTSAPI32.dll`、`bcrypt.dll` `NO_SIGNATURE`
+
+### 症狀
+
+啟動時又跳出 `Security verification failed`，`File : C:\windows\system32\WTSAPI32.dll`，`Reason : NO_SIGNATURE`。加入 `wtsapi32.dll` 後，再加入 `bcrypt.dll`。
+
+### 原因
+
+- 這次不是 hash 失效。LINE 在 2026-12-16 自動從 26.6.0.4004 更新到 26.7.0.4043（舊版留在 `AppData/Local/LINE/bin/old/`），新版多檢查了這兩個 DLL。
+- 查版本的方法：在 `LINE.exe` 裡找 `FileVersion` 字串。
+
+### 修正
+
+和第 5 段 `dxgi.dll` 一樣，在 `compat/sources.json` 的 `modules` 加上：
+
+| DLL | 版本 | symbol server 路徑 | SHA-256 |
+|---|---|---|---|
+| `wtsapi32.dll` | 10.0.19041.5607 | `wtsapi32.dll/4ACF86BD14000/wtsapi32.dll` | `d26e962e…e8ad4c2` |
+| `bcrypt.dll` | 10.0.19041.7943 | `bcrypt.dll/743E202927000/bcrypt.dll` | `4e57bed5…4f8d9bf` |
+
+- `wtsapi32.dll` 實際下載到的 hash 和 Winbindex 記錄的不同，原因跟第 1 段一樣：Microsoft 重新簽章過。所以要以實際下載的檔案算出來的 hash 為準。
+- 改完後**要從 repo 目錄執行 `./line-linux install`**，不能只打 `line-linux install`：`~/.local/bin/line-linux` 和 `~/.local/share/line-linux/helper/compat/` 是安裝時複製過去的，從 repo 執行才會更新這兩份，再下載 DLL、放進 `system32`。不會重新安裝 LINE。
+- 確認：`sha256sum ~/.local/share/line-linux/wine/drive_c/windows/system32/{wtsapi32,bcrypt}.dll`。
+
+### 有沒有一勞永逸的方法
+
+網路上其他在 Wine 跑 LINE 的專案（[Namnarak/line-linux-helper](https://github.com/Namnarak/line-linux-helper)、[xullul/line-linux](https://github.com/xullul/line-linux)、[michaelyshung/line-desktop](https://github.com/michaelyshung/line-desktop)、[ArifBryan/line-on-linux-bottles](https://github.com/ArifBryan/line-on-linux-bottles)）大多改成：用 `osslsigncode` 和本機產生、名稱叫「Microsoft Windows」的自簽憑證，把 prefix 裡所有 DLL 都簽一次。LINE 只檢查簽署者名稱，不檢查憑證鏈，所以 LINE 再多檢查哪個 DLL 都不受影響；缺點是 Wine 升級後要重簽，而且憑證冒用 Microsoft 名稱，私鑰要妥善保管。
+
+決定先繼續用目前「一個一個加 Microsoft 真品 DLL」的做法。LINE 之後更新又出現新的 DLL，就照這段重做一次。
