@@ -5,12 +5,12 @@ change host certificates, or modify another Wine environment.
 
 Recent LINE versions inspect the signatures of some system files. Wine's own DLL
 files are not Microsoft-signed. In the dedicated LINE prefix, this helper keeps
-Microsoft's unchanged files on disk for seven modules while explicitly selecting
+Microsoft's unchanged files on disk for eight modules while explicitly selecting
 Wine's **builtin implementations** with `WINEDLLOVERRIDES`:
-`crypt32`, `winhttp`, `version`, `mfplat`, `userenv`, `dwmapi`, and `msimg32`.
+`crypt32`, `winhttp`, `version`, `mfplat`, `userenv`, `dwmapi`, `dxgi`, and `msimg32`.
 
 `sources.json` records the exact Microsoft HTTPS download URLs and SHA-256 hashes.
-Six files come from Microsoft's symbol server. The matching `msimg32.dll` and its
+Seven files come from Microsoft's symbol server. The matching `msimg32.dll` and its
 Microsoft-signed catalog come from the official KB4343674 update. The helper uses
 Microsoft's MSDelta decoder to reconstruct its four-step PA30 chain and checks
 every input and output against the pinned CIX hashes, then checks the final

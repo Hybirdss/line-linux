@@ -24,12 +24,17 @@
     {
       "name": "userenv.dll",
       "url": "https://msdl.microsoft.com/download/symbols/userenv.dll/FFD249012e000/userenv.dll",
-      "sha256": "eb6f0d5a1565d76d80747f7fb6fde0f754968a14b90776f0bc3547a5aaf88407"
+      "sha256": "a756dd75e8007dcf335b8d3e87d681f71834b0fa8d735ba8e3e93a3333be3938"
     },
     {
       "name": "dwmapi.dll",
       "url": "https://msdl.microsoft.com/download/symbols/dwmapi.dll/2FBE1A7D2e000/dwmapi.dll",
       "sha256": "74de7e4fa2c025f28be68509c7f44d446089bfbea9aaa56f2b9b22cc62939e37"
+    },
+    {
+      "name": "dxgi.dll",
+      "url": "https://msdl.microsoft.com/download/symbols/dxgi.dll/2B62BBB2f6000/dxgi.dll",
+      "sha256": "e07880217dcd6cf6d6246e1e89b526ee54d88b3c6f67061db3faf6e46a15c164"
     }
   ],
   "msdelta": {
